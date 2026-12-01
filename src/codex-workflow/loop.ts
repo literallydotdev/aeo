@@ -35,6 +35,7 @@ import { CopyVerificationUnavailableError } from './copy-recovery';
 import { copyEditHistory, editCopyDraft, readCopyEdits } from './copy-editor';
 import { validateStage } from './checks';
 import {
+  CopyInputLimitError,
   draftCopy,
   materializeCopyInputs,
   readCopyDocuments,
@@ -775,6 +776,47 @@ const shipWithoutVerifier = new Set<VerifierFailureOutcome>([
   'verifier_unavailable',
 ]);
 
+/** Why the narrative cannot be had, when no retry would change that and the
+ * report ships on its verified facts instead; null for every other failure,
+ * which stays thrown. */
+const narrativeUnavailable = (
+  error: unknown,
+): {
+  reason: string;
+  errors: string[];
+  summary: Record<string, unknown>;
+} | null => {
+  // The verifier stayed unusable through its tries (one run's six invalid
+  // reviews failed the pipeline). The saved draft is kept.
+  if (
+    error instanceof CopyVerificationUnavailableError &&
+    shipWithoutVerifier.has(error.outcome)
+  ) {
+    return {
+      reason: `copy verifier stayed ${error.outcome} after its tries`,
+      errors: error.errors.map(
+        (message) => `verifier ${error.outcome}: ${message}`,
+      ),
+      summary: { attempts: defaultMaxPasses, verifier: error.outcome },
+    };
+  }
+
+  // The writer's request is over the copy role's input limit after every
+  // trim, so no draft was asked for (qa-tech-2026-q4: a 12-prompt run on
+  // six surfaces failed its pipeline three times on it, 2026-12-01).
+  if (error instanceof CopyInputLimitError) {
+    return {
+      reason: "the writer's request exceeds the copy role's input limit",
+      errors: [
+        "writer model_input_limit: the facts and rules exceed the copy role's input limit after every trim",
+      ],
+      summary: { attempts: 0, writer: 'model_input_limit' },
+    };
+  }
+
+  return null;
+};
+
 export const writeReportCopy = async (
   ctx: StageContext &
     Pick<WorkflowContext, 'secrets' | 'internalModels' | 'log'>,
@@ -788,19 +830,14 @@ export const writeReportCopy = async (
   try {
     run = await runOne(ctx, 'write', { force });
   } catch (error) {
-    if (
-      !(error instanceof CopyVerificationUnavailableError) ||
-      !shipWithoutVerifier.has(error.outcome) ||
-      ctx.signal?.aborted
-    ) {
+    const unavailable = narrativeUnavailable(error);
+
+    if (!unavailable || ctx.signal?.aborted) {
       throw error;
     }
 
-    // The verifier stayed unusable through its tries (one run's six
-    // invalid reviews failed the pipeline). The report ships on its
-    // verified facts with the improvement note; the saved draft is kept.
     ctx.log(
-      `copy verifier stayed ${error.outcome} after its tries; delivering the verified facts without the narrative`,
+      `${unavailable.reason}; delivering the verified facts without the narrative`,
     );
     run = {
       stage: 'write',
@@ -808,11 +845,9 @@ export const writeReportCopy = async (
       ok: false,
       durationMs: 0,
       usage: null,
-      errors: error.errors.map(
-        (message) => `verifier ${error.outcome}: ${message}`,
-      ),
+      errors: unavailable.errors,
       degraded: [],
-      summary: { attempts: defaultMaxPasses, verifier: error.outcome },
+      summary: unavailable.summary,
     };
   }
 

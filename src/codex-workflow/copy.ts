@@ -176,6 +176,32 @@ export const readCopyDocuments = async (
 
 type CopyDocuments = Readonly<Record<string, string>>;
 
+/** The writer's request cannot carry the facts and the rules within the copy
+ * role's input limit, after every trim. No retry changes that: the report
+ * ships on its verified facts instead (writeReportCopy). The message stays
+ * `model_input_limit`, the engine's name for a request a role cannot carry. */
+export class CopyInputLimitError extends Error {
+  constructor() {
+    super('model_input_limit');
+    this.name = 'CopyInputLimitError';
+  }
+}
+
+/** The documents as the request carries them: a JSON document as its value,
+ * so the request does not pay for escaping it inside the request's own JSON
+ * (a tenth of FACTS.json's quoted bytes, 2026-12-01), and every other
+ * document as its text. */
+const requestDocuments = (
+  documents: CopyDocuments,
+): Record<string, unknown> => {
+  return Object.fromEntries(
+    Object.entries(documents).map(([name, text]): [string, unknown] => [
+      name,
+      name.endsWith('.json') ? JSON.parse(text) : text,
+    ]),
+  );
+};
+
 /** What a request too large for its role gives up, in this order. The
  * measured facts, the assessments and the rules are never given up: a
  * request that cannot carry those is refused, and the report ships on its
@@ -248,7 +274,7 @@ export const copyDraftCall = (args: {
       schema,
       system: stagePrompts.write,
       prompt: JSON.stringify({
-        documents,
+        documents: requestDocuments(documents),
         ...(omitted.length > 0 && { omitted }),
       }),
     };
@@ -276,7 +302,7 @@ export const copyDraftCall = (args: {
     }
   }
 
-  throw new Error('model_input_limit');
+  throw new CopyInputLimitError();
 };
 
 /** draftCopy asks the copy role for the draft, once. The answer is held to

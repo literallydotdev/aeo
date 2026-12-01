@@ -10,7 +10,12 @@ import {
   structuredCallReservation,
   type StructuredTransport,
 } from '../models/structured';
-import { copyDraftCall, draftCopy, readCopyDocuments } from './copy';
+import {
+  CopyInputLimitError,
+  copyDraftCall,
+  draftCopy,
+  readCopyDocuments,
+} from './copy';
 import { stagePrompts } from './prompts';
 import { writeOutputSchema } from './schemas';
 
@@ -52,7 +57,7 @@ const documents = (overrides: Record<string, string> = {}) => {
   };
 };
 
-type DraftPrompt = { documents: Record<string, string>; omitted?: string[] };
+type DraftPrompt = { documents: Record<string, unknown>; omitted?: string[] };
 
 const promptOf = (call: { prompt: string }) => {
   return JSON.parse(call.prompt) as DraftPrompt;
@@ -84,7 +89,15 @@ describe('copy - copyDraftCall()', () => {
     expect(
       writeOutputSchema.safeParse({ ...finalDraft(), sections: {} }).success,
     ).toBe(true);
-    expect(promptOf(call)).toEqual({ documents: given });
+    // A JSON document travels as its value, never as escaped text.
+    expect(promptOf(call)).toEqual({
+      documents: {
+        ...given,
+        'AUDIT_CONTEXT.json': { brand: { name: 'Acme Files' } },
+        'banlist.json': ['synergy'],
+        'FACTS.json': JSON.parse(given['FACTS.json']) as unknown,
+      },
+    });
     expect(call.omitted).toEqual([]);
   });
 
@@ -130,7 +143,7 @@ describe('copy - copyDraftCall()', () => {
     // The measured facts and the assessments are never given up.
     expect(
       (
-        JSON.parse(promptOf(third).documents['FACTS.json'] ?? '{}') as {
+        promptOf(third).documents['FACTS.json'] as {
           facts: { kind: string }[];
         }
       ).facts.map((fact) => fact.kind),
@@ -156,6 +169,9 @@ describe('copy - copyDraftCall()', () => {
       smallest,
     );
 
+    expect(() =>
+      copyDraftCall({ role: tooSmallFor(leanest), sections, documents: given }),
+    ).toThrow(CopyInputLimitError);
     expect(() =>
       copyDraftCall({ role: tooSmallFor(leanest), sections, documents: given }),
     ).toThrow('model_input_limit');
