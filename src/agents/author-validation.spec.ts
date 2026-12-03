@@ -388,9 +388,9 @@ describe('author-validation - validateAuthorOutput() research rules', () => {
       research: { ...research, documents: ['Nothing about them.'] },
     });
     // Reading the competitor's own site supports it even when the page
-    // text never spells its configured name or domain (the live
-    // superlinked.com run: "Hugging Face Text Embeddings Inference" read on
-    // huggingface.co, whose docs page says neither string verbatim).
+    // text never spells its configured name or domain (seen on a live
+    // run: "Hugging Face Text Embeddings Inference" read on huggingface.co,
+    // whose docs page says neither string verbatim).
     const siteRead = await validateAuthorOutput({
       ...input,
       brief,

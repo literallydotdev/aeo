@@ -3,8 +3,8 @@ import type { AeoVisibility } from '../schema';
 import { deriveLinkTargets, deriveOutreachTargets } from './outreach';
 
 const classifierConfig = {
-  brandDomain: 'superlinked.com',
-  competitorDomains: ['pinecone.io'],
+  brandDomain: 'acme.example',
+  competitorDomains: ['rival.example'],
 };
 
 type MatrixRow = AeoVisibility['matrix'][number];
@@ -48,17 +48,17 @@ describe('outreach - deriveOutreachTargets()', () => {
       [
         section([
           matrixRow({
-            competitors: [{ domain: 'pinecone.io', mentioned: true }],
+            competitors: [{ domain: 'rival.example', mentioned: true }],
             citedUrls: [
               'https://press.example.com/best-vector-dbs',
-              'https://www.pinecone.io/learn/', // competitor — excluded
-              'https://superlinked.com/comparison', // owned — excluded
+              'https://www.rival.example/learn/', // competitor — excluded
+              'https://acme.example/comparison', // owned — excluded
               'https://reddit.com/r/rag/x', // social — excluded
             ],
           }),
           matrixRow({
             promptIdx: 1,
-            competitors: [{ domain: 'pinecone.io', mentioned: true }],
+            competitors: [{ domain: 'rival.example', mentioned: true }],
             citedUrls: ['https://press.example.com/best-vector-dbs'],
           }),
         ]),
@@ -85,12 +85,12 @@ describe('outreach - deriveOutreachTargets()', () => {
         section([
           matrixRow({
             prospectMentioned: true,
-            competitors: [{ domain: 'pinecone.io', mentioned: true }],
+            competitors: [{ domain: 'rival.example', mentioned: true }],
             citedUrls: ['https://press.example.com/a'],
           }),
           matrixRow({
             promptIdx: 1,
-            competitors: [{ domain: 'pinecone.io', mentioned: false }],
+            competitors: [{ domain: 'rival.example', mentioned: false }],
             citedUrls: ['https://press.example.com/b'],
           }),
         ]),
@@ -106,8 +106,10 @@ describe('outreach - deriveOutreachTargets()', () => {
       [
         section([
           matrixRow({
-            mentionedBrands: [{ name: 'Qdrant', domain: 'qdrant.tech' }],
-            qualifiedCompetitors: [{ name: 'Qdrant', domain: 'qdrant.tech' }],
+            mentionedBrands: [{ name: 'Third Rival', domain: 'third.example' }],
+            qualifiedCompetitors: [
+              { name: 'Third Rival', domain: 'third.example' },
+            ],
             citedUrls: ['https://press.example.com/c'],
           }),
         ]),
@@ -120,7 +122,9 @@ describe('outreach - deriveOutreachTargets()', () => {
 
   it('should NOT count a raw platform mention or an explicitly excluded seed as a competitor win', () => {
     const raw = matrixRow({
-      mentionedBrands: [{ name: 'ChatGPT', domain: 'chatgpt.com' }],
+      mentionedBrands: [
+        { name: 'Chat Assistant', domain: 'assistant.example' },
+      ],
       citedUrls: ['https://press.example.com/a'],
     });
 
@@ -131,7 +135,7 @@ describe('outreach - deriveOutreachTargets()', () => {
             raw,
             {
               ...raw,
-              competitors: [{ domain: 'pinecone.io', mentioned: true }],
+              competitors: [{ domain: 'rival.example', mentioned: true }],
               qualifiedCompetitors: [],
             },
           ]),
@@ -144,16 +148,18 @@ describe('outreach - deriveOutreachTargets()', () => {
   it('should NOT let another section qualify an unrelated cited domain', () => {
     const first = section([
       matrixRow({
-        qualifiedCompetitors: [{ name: 'Qdrant', domain: 'qdrant.tech' }],
-        citedUrls: ['https://qdrant.tech/a'],
+        qualifiedCompetitors: [
+          { name: 'Third Rival', domain: 'third.example' },
+        ],
+        citedUrls: ['https://third.example/a'],
       }),
     ]);
     const second = section(
       [
         matrixRow({
-          mentionedBrands: [{ name: 'Qdrant', domain: 'qdrant.tech' }],
+          mentionedBrands: [{ name: 'Third Rival', domain: 'third.example' }],
           qualifiedCompetitors: [{ name: 'Agency', domain: 'agency.example' }],
-          citedUrls: ['https://qdrant.tech/a', 'https://agency.example/a'],
+          citedUrls: ['https://third.example/a', 'https://agency.example/a'],
         }),
       ],
       'agencies',
@@ -163,16 +169,16 @@ describe('outreach - deriveOutreachTargets()', () => {
       deriveOutreachTargets([first, second], {
         ...classifierConfig,
         learned: {
-          'qdrant.tech': 'competitor',
+          'third.example': 'competitor',
           'agency.example': 'competitor',
         },
       }),
     ).toEqual([
       {
-        domain: 'qdrant.tech',
+        domain: 'third.example',
         citations: 1,
         prompts: [{ sectionKey: 'agencies', promptIdx: 0 }],
-        sampleUrls: ['https://qdrant.tech/a'],
+        sampleUrls: ['https://third.example/a'],
       },
     ]);
   });

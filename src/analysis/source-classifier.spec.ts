@@ -3,28 +3,24 @@ import { citedHost, classifySource, countSources } from './source-classifier';
 import type { SourceClassifierConfig } from './source-classifier';
 
 const config: SourceClassifierConfig = {
-  brandDomain: 'superlinked.com',
-  competitorDomains: ['pinecone.io', 'weaviate.io'],
+  brandDomain: 'acme.example',
+  competitorDomains: ['rival.example', 'rival-two.example'],
 };
 
 describe('source-classifier - classifySource()', () => {
   it('should classify brand hosts (including subdomains) as owned', () => {
-    expect(classifySource('https://superlinked.com/pricing', config)).toBe(
+    expect(classifySource('https://acme.example/pricing', config)).toBe(
       'owned',
     );
-    expect(classifySource('https://docs.superlinked.com/x', config)).toBe(
-      'owned',
-    );
-    expect(classifySource('https://www.superlinked.com/', config)).toBe(
-      'owned',
-    );
+    expect(classifySource('https://docs.acme.example/x', config)).toBe('owned');
+    expect(classifySource('https://www.acme.example/', config)).toBe('owned');
   });
 
   it('should classify configured competitor domains as competitor', () => {
-    expect(classifySource('https://www.pinecone.io/learn/', config)).toBe(
+    expect(classifySource('https://www.rival.example/learn/', config)).toBe(
       'competitor',
     );
-    expect(classifySource('https://weaviate.io/blog/post', config)).toBe(
+    expect(classifySource('https://rival-two.example/blog/post', config)).toBe(
       'competitor',
     );
   });
@@ -33,9 +29,9 @@ describe('source-classifier - classifySource()', () => {
     expect(classifySource('https://www.reddit.com/r/rag/x', config)).toBe(
       'social',
     );
-    expect(classifySource('https://github.com/qdrant/qdrant', config)).toBe(
-      'social',
-    );
+    expect(
+      classifySource('https://github.com/rival-labs/rival-db', config),
+    ).toBe('social');
     expect(
       classifySource('https://news.ycombinator.com/item?id=1', config),
     ).toBe('social');
@@ -52,21 +48,21 @@ describe('source-classifier - classifySource()', () => {
 
   it('should default everything else to earned', () => {
     expect(
-      classifySource('https://thedataquarry.com/posts/vector-db-1/', config),
+      classifySource('https://indie-blog.example/posts/vector-db-1/', config),
     ).toBe('earned');
   });
 
   it('should let per-report overrides win over every static list', () => {
     const withOverride: SourceClassifierConfig = {
       ...config,
-      overrides: { 'reddit.com': 'earned', 'thedataquarry.com': 'social' },
+      overrides: { 'reddit.com': 'earned', 'indie-blog.example': 'social' },
     };
 
     expect(classifySource('https://www.reddit.com/r/rag/x', withOverride)).toBe(
       'earned',
     );
     expect(
-      classifySource('https://thedataquarry.com/posts/x', withOverride),
+      classifySource('https://indie-blog.example/posts/x', withOverride),
     ).toBe('social');
   });
 
@@ -78,27 +74,27 @@ describe('source-classifier - classifySource()', () => {
     const withLearned: SourceClassifierConfig = {
       ...config,
       learned: {
-        'someagency.com': 'competitor',
+        'someagency.example': 'competitor',
         'zenn.dev': 'social',
         // A learned label never overrides a static answer.
         'reddit.com': 'earned',
-        'pinecone.io': 'earned',
+        'rival.example': 'earned',
       },
     };
 
     expect(
-      classifySource('https://www.someagency.com/blog/x', withLearned),
+      classifySource('https://www.someagency.example/blog/x', withLearned),
     ).toBe('competitor');
-    expect(classifySource('https://blog.someagency.com/y', withLearned)).toBe(
-      'competitor',
-    );
+    expect(
+      classifySource('https://blog.someagency.example/y', withLearned),
+    ).toBe('competitor');
     expect(classifySource('https://zenn.dev/u/post', withLearned)).toBe(
       'social',
     );
     expect(classifySource('https://www.reddit.com/r/x', withLearned)).toBe(
       'social',
     );
-    expect(classifySource('https://pinecone.io/learn', withLearned)).toBe(
+    expect(classifySource('https://rival.example/learn', withLearned)).toBe(
       'competitor',
     );
     expect(classifySource('https://unknown.example/', withLearned)).toBe(
@@ -112,8 +108,8 @@ describe('source-classifier - countSources()', () => {
     expect(
       countSources(
         [
-          'https://superlinked.com/x',
-          'https://pinecone.io/y',
+          'https://acme.example/x',
+          'https://rival.example/y',
           'https://reddit.com/z',
           'https://press.example.com/a',
           'garbage',
