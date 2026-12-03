@@ -36,3 +36,28 @@ jobs:
           }
       - run: pnpm pack --pack-destination "$RUNNER_TEMP"
       - run: npm publish "$RUNNER_TEMP"/literally-aeo-*.tgz --access public
+
+  # The GitHub release is a draft for a person to finish: the notes are
+  # written by hand (a one-sentence lead, then Features or Fixes,
+  # Compatibility and Upgrade, as the earlier releases), and publishing the
+  # draft is what marks it Latest. The generated commit list is only a
+  # starting point. Its own job, so the npm job keeps read-only access to
+  # the repository.
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Open a draft release for the tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "A release for $GITHUB_REF_NAME already exists; leaving it."
+            exit 0
+          fi
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft \
+            --title "$GITHUB_REF_NAME" --generate-notes

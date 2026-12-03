@@ -138,3 +138,10 @@ and source), merge, then tag
 npm trusted publishing, with provenance. Nothing waits for approval: pushing
 the tag is the publish, and an npm version can never be reused, so tag only
 the merged commit that passed the gate.
+
+After the publish, `release.yml` opens a draft GitHub release for the tag
+with a generated commit list. Finish it by hand and publish it: a title
+`vX.Y.Z: <what changed, in plain words>`, a one-sentence lead, then
+`## Features` or `## Fixes`, `## Compatibility` (always say whether reports
+compare directly) and `## Upgrade`, as the earlier releases. Everything here
+is public: no client names.
