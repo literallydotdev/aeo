@@ -36,7 +36,8 @@ import {
   type PerceptionExtraction,
 } from './analysis/sentiment';
 import type { SourceClassifierConfig } from './analysis/source-classifier';
-import { deriveOutreachTargets } from './analysis/outreach';
+import { deriveLinkTargets, deriveOutreachTargets } from './analysis/outreach';
+import { deriveResearchPages } from './analysis/research-pages';
 import { buildSourceMix } from './analysis/source-mix';
 import { competitorClassifierVersion } from './analysis/competitor-classifier';
 import {
@@ -240,7 +241,7 @@ export type PlanCoverage = {
 };
 
 // ---------------------------------------------------------------------------
-// Enrich: learned domain labels, then the source mix and outreach
+// Enrich: learned domain labels, then the source mix, outreach and link
 // targets derived with them. Failures are recorded, never blocking.
 // ---------------------------------------------------------------------------
 
@@ -248,6 +249,7 @@ export type EnrichedReport = {
   labels: LearnDomainLabelsResult;
   sourceMix: NonNullable<AeoSnapshot['sourceMix']>;
   outreachTargets: NonNullable<AeoSnapshot['outreachTargets']>;
+  linkTargets: NonNullable<AeoSnapshot['linkTargets']>;
 };
 
 /** Qualified competitor domains, then a model pass over remaining cited hosts,
@@ -297,6 +299,7 @@ export const enrichSourceMix = async (
     labels,
     sourceMix: buildSourceMix(finishedSections, classifierConfig),
     outreachTargets: deriveOutreachTargets(finishedSections, classifierConfig),
+    linkTargets: deriveLinkTargets(finishedSections, classifierConfig),
   };
 };
 
@@ -337,11 +340,20 @@ export const assembleSnapshot = (args: {
     sections: args.completedSections.map(({ key, result }) => ({
       key,
       visibility: result.visibility,
+      // Beside the visibility, never in it: the verifier recomputes that.
+      researchPages: deriveResearchPages(
+        {
+          matrix: result.visibility.matrix,
+          evidenceChunks: result.evidenceChunks,
+        },
+        config.brand,
+      ),
     })),
     sourceMix: enriched.sourceMix,
     ...(args.perception ? { perception: args.perception } : {}),
     technicalChecks: args.checks,
     outreachTargets: enriched.outreachTargets,
+    linkTargets: enriched.linkTargets,
     meta: {
       generatedAt: args.generatedAt,
       promptCount: args.promptCount,

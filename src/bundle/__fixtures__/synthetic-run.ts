@@ -2,6 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { buildCaptureManifest, capturePlan } from '../../capture-manifest';
 import { aggregateWorkdir } from '../../codex-workflow/aggregate';
+import { deriveResearchPages } from '../../analysis/research-pages';
 import type { CalculationVersion } from '../contracts';
 import { runInputsFile, type RunInputs } from '../../codex-workflow/run-inputs';
 import { answerFilePath } from '../../codex-workflow/workdir';
@@ -313,6 +314,15 @@ export const createSyntheticRun = async (
     sections: Object.entries(aggregate.sections).map(([key, section]) => ({
       key,
       visibility: section.visibility,
+      // As assembleSnapshot writes it: beside the visibility the verifier
+      // recomputes, and never compared by it.
+      researchPages: deriveResearchPages(
+        {
+          matrix: section.visibility.matrix,
+          evidenceChunks: section.evidenceChunks,
+        },
+        config.brand,
+      ),
     })),
     meta: {
       generatedAt: '2026-11-01T10:30:00.000Z',

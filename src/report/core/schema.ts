@@ -415,11 +415,14 @@ export const aeoTechnicalChecksSchema = z.object({
 
 export type AeoTechnicalChecks = z.infer<typeof aeoTechnicalChecksSchema>;
 
-export const aeoOutreachTargetsSchema = z.array(
+// Earned-media domains cited in the answers a list selects, ranked by
+// citations. One shape for the outreach and link-target lists: they differ
+// only in which answers qualify.
+const aeoEarnedTargetsSchema = z.array(
   z.object({
     domain: z.string(),
     citations: z.number(),
-    // Prompts this domain wins while the client is absent — resolved to text
+    // Prompts whose qualifying answers cite this domain, resolved to text
     // at render via sectionKey + promptIdx.
     prompts: z.array(
       z.object({ sectionKey: z.string(), promptIdx: z.number() }),
@@ -428,7 +431,75 @@ export const aeoOutreachTargetsSchema = z.array(
   }),
 );
 
+// Answers where the client is absent and a competitor is named.
+export const aeoOutreachTargetsSchema = aeoEarnedTargetsSchema;
+
 export type AeoOutreachTargets = z.infer<typeof aeoOutreachTargetsSchema>;
+
+// Answers that name the client but cite none of its pages: the sites to
+// get the client's own page linked from.
+export const aeoLinkTargetsSchema = aeoEarnedTargetsSchema;
+
+export type AeoLinkTargets = z.infer<typeof aeoLinkTargetsSchema>;
+
+// ---------------------------------------------------------------------------
+// Research pages: the pages a section's answers saw in search results,
+// opened and cited, from the full retrieval logs in the evidence chunks.
+// A presentation derivation beside the visibility, never inside it: the
+// bundle verifier recomputes the visibility byte for byte, and this block
+// is not part of the measurement.
+// ---------------------------------------------------------------------------
+
+const answerCount = z.number().int().nonnegative();
+
+export const aeoResearchPagesSchema = z.object({
+  totals: z.object({
+    // Answers in the section (an AI Overview SERP without an overview is
+    // not an answer).
+    answers: answerCount,
+    // Answers with at least one search whose result URLs were recorded.
+    answersWithResults: answerCount,
+    // Answers that searched and recorded every search's full result list.
+    // Only in these does a page missing from the results mean it was not
+    // seen; elsewhere (ChatGPT's cited-only lists, surfaces exposing
+    // queries or nothing) absence proves nothing.
+    answersWithCompleteResults: answerCount,
+    searches: answerCount,
+    // Distinct pages across the whole section, before the page cap.
+    pagesSeen: answerCount,
+    pagesOpened: answerCount,
+    pagesCited: answerCount,
+    brandPagesSeen: answerCount,
+    brandPagesOpened: answerCount,
+    brandPagesCited: answerCount,
+    // Of answersWithCompleteResults, those where a brand page was in the
+    // results: the honest base for "your pages never came up".
+    brandSeenCompleteAnswers: answerCount,
+  }),
+  // The top pages by seenAnswers + openedAnswers; brand pages always kept.
+  pages: z.array(
+    z.object({
+      // The normalized URL the citation dedupe keys on (citedUrlKey).
+      url: z.string(),
+      brand: z.boolean(),
+      // Every count is of answers, not calls: two searches in one answer
+      // returning the page count once.
+      seenAnswers: answerCount,
+      // Seen in a full result list. Only these can back "seen, not cited".
+      seenCompleteAnswers: answerCount,
+      // Of seenCompleteAnswers, those that did not cite the page.
+      seenNotCitedAnswers: answerCount,
+      openedAnswers: answerCount,
+      citedAnswers: answerCount,
+      promptIndices: z.array(z.number().int().nonnegative()),
+      surfaces: z.array(aeoSurfaceSchema),
+    }),
+  ),
+  // Pages past the cap, so the page can say how many more there were.
+  omittedPages: answerCount,
+});
+
+export type AeoResearchPages = z.infer<typeof aeoResearchPagesSchema>;
 
 // ---------------------------------------------------------------------------
 // Snapshot v2
@@ -442,12 +513,21 @@ export const aeoSnapshotSchema = z.object({
   // Array, not fixed keys: a section that failed entirely is omitted while
   // the others still render.
   sections: z
-    .array(z.object({ key: z.string(), visibility: aeoVisibilitySchema }))
+    .array(
+      z.object({
+        key: z.string(),
+        visibility: aeoVisibilitySchema,
+        // Optional: older snapshots lack it.
+        researchPages: aeoResearchPagesSchema.optional(),
+      }),
+    )
     .min(1),
   sourceMix: aeoSourceMixSchema.optional(),
   perception: aeoPerceptionSchema.optional(),
   technicalChecks: aeoTechnicalChecksSchema.optional(),
   outreachTargets: aeoOutreachTargetsSchema.optional(),
+  // Optional: older snapshots lack it.
+  linkTargets: aeoLinkTargetsSchema.optional(),
   meta: z.object({
     // Review is additive. Exhausting its rounds records remaining work;
     // it never prevents delivery of the measured report.
@@ -507,7 +587,8 @@ export const aeoSnapshotSchema = z.object({
     // Answer-analyzer version that produced the matrix (correctness spec
     // §3.7); a bump invalidates every cached analysis.
     analyzerVersion: z.number().int().optional(),
-    // Domain-classifier version behind the source mix and outreach targets
+    // Domain-classifier version behind the source mix, outreach and link
+    // targets
     // (§7.1 amendment, 2026-09-04). Absent = static rules only (baselines
     // committed before the amendment).
     domainClassifierVersion: z.number().int().optional(),

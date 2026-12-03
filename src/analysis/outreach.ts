@@ -1,5 +1,11 @@
-import type { AeoOutreachTargets, AeoVisibility } from '../schema';
+import type {
+  AeoLinkTargets,
+  AeoMatrixRow,
+  AeoOutreachTargets,
+  AeoVisibility,
+} from '../schema';
 import { isGroundingRedirectUrl } from '../probes/grounding-urls';
+import { isDomainCited } from './domain-match';
 import {
   classifySource,
   sectionSourceClassifierConfig,
@@ -8,19 +14,29 @@ import {
 import { qualifiedCompetitorsForRow } from './qualified-competitors';
 
 // ============================================================================
-// Outreach target derivation (spec §7.3). Pure derivation over the matrix:
-// domains cited in answers where the client is absent and a competitor is
-// mentioned, ranked by frequency, excluding owned/competitor domains — the
-// citation-gap → digital PR hit list. Human judgment decides what to pursue;
-// this only surfaces the candidates.
+// Earned-media target lists (spec §7.3). Pure derivations over the matrix:
+// earned domains cited in the answers a list selects, ranked by frequency,
+// owned and competitor domains excluded. Human judgment decides what to
+// pursue; these only surface the candidates.
+//   outreach  the client is absent and a competitor is named: the
+//             citation-gap → digital PR hit list
+//   link      the client is named but none of its pages is cited: the sites
+//             that already talk about the client, to get its page linked
 // ============================================================================
 
 const maxTargets = 20;
 const maxSampleUrls = 5;
 
-export const deriveOutreachTargets = (
-  sections: Array<{ key: string; visibility: AeoVisibility }>,
-  config: SourceClassifierConfig,
+type TargetSection = { key: string; visibility: AeoVisibility };
+
+type DeriveEarnedTargetsOptions = {
+  config: SourceClassifierConfig;
+  rowQualifies: (row: AeoMatrixRow) => boolean;
+};
+
+const deriveEarnedTargets = (
+  sections: readonly TargetSection[],
+  { config, rowQualifies }: DeriveEarnedTargetsOptions,
 ): AeoOutreachTargets => {
   const targets = new Map<
     string,
@@ -39,13 +55,7 @@ export const deriveOutreachTargets = (
     );
 
     for (const row of section.visibility.matrix) {
-      if (row.prospectMentioned) {
-        continue;
-      }
-
-      const competitorMentioned = qualifiedCompetitorsForRow(row).length > 0;
-
-      if (!competitorMentioned) {
+      if (!rowQualifies(row)) {
         continue;
       }
 
@@ -104,4 +114,33 @@ export const deriveOutreachTargets = (
       (a, b) => b.citations - a.citations || a.domain.localeCompare(b.domain),
     )
     .slice(0, maxTargets);
+};
+
+export const deriveOutreachTargets = (
+  sections: readonly TargetSection[],
+  config: SourceClassifierConfig,
+): AeoOutreachTargets => {
+  return deriveEarnedTargets(sections, {
+    config,
+    rowQualifies: (row) =>
+      !row.prospectMentioned && qualifiedCompetitorsForRow(row).length > 0,
+  });
+};
+
+/**
+ * deriveLinkTargets lists the earned domains cited in answers that name the
+ * client while citing no URL on its domain: the answer already trusts these
+ * sites on the topic, so a link from them to the client's page is the
+ * missing citation.
+ */
+export const deriveLinkTargets = (
+  sections: readonly TargetSection[],
+  config: SourceClassifierConfig,
+): AeoLinkTargets => {
+  return deriveEarnedTargets(sections, {
+    config,
+    rowQualifies: (row) =>
+      row.prospectMentioned &&
+      !isDomainCited(row.citedUrls ?? [], config.brandDomain),
+  });
 };

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AeoVisibility } from '../schema';
-import { deriveOutreachTargets } from './outreach';
+import { deriveLinkTargets, deriveOutreachTargets } from './outreach';
 
 const classifierConfig = {
   brandDomain: 'superlinked.com',
@@ -174,6 +174,105 @@ describe('outreach - deriveOutreachTargets()', () => {
         prompts: [{ sectionKey: 'agencies', promptIdx: 0 }],
         sampleUrls: ['https://qdrant.tech/a'],
       },
+    ]);
+  });
+});
+
+describe('outreach - deriveLinkTargets()', () => {
+  const linkConfig = {
+    brandDomain: 'acme.example',
+    competitorDomains: ['rival.example'],
+  };
+
+  it('should surface earned domains cited where the client is named but not linked', () => {
+    const targets = deriveLinkTargets(
+      [
+        section([
+          matrixRow({
+            prospectMentioned: true,
+            prospectPosition: 'listed',
+            competitors: [{ domain: 'rival.example', mentioned: true }],
+            citedUrls: [
+              'https://press.example.org/best-file-stores',
+              'https://rival.example/blog', // competitor — excluded
+              'https://reddit.com/r/files/x', // social — excluded
+            ],
+          }),
+          matrixRow({
+            promptIdx: 1,
+            prospectMentioned: true,
+            prospectPosition: 'primary',
+            citedUrls: ['https://www.press.example.org/best-file-stores'],
+          }),
+        ]),
+      ],
+      linkConfig,
+    );
+
+    expect(targets).toEqual([
+      {
+        domain: 'press.example.org',
+        citations: 2,
+        prompts: [
+          { sectionKey: 'vector_search', promptIdx: 0 },
+          { sectionKey: 'vector_search', promptIdx: 1 },
+        ],
+        sampleUrls: [
+          'https://press.example.org/best-file-stores',
+          'https://www.press.example.org/best-file-stores',
+        ],
+      },
+    ]);
+  });
+
+  it('should NOT count answers that already link the client or leave it out', () => {
+    const targets = deriveLinkTargets(
+      [
+        section([
+          matrixRow({
+            prospectMentioned: true,
+            prospectPosition: 'primary',
+            citedUrls: [
+              'https://docs.acme.example/start',
+              'https://press.example.org/a',
+            ],
+          }),
+          matrixRow({
+            promptIdx: 1,
+            competitors: [{ domain: 'rival.example', mentioned: true }],
+            citedUrls: ['https://press.example.org/b'],
+          }),
+        ]),
+      ],
+      linkConfig,
+    );
+
+    expect(targets).toEqual([]);
+  });
+
+  it('should exclude a competitor learned from the run and a grounding redirect', () => {
+    const targets = deriveLinkTargets(
+      [
+        section([
+          matrixRow({
+            prospectMentioned: true,
+            prospectPosition: 'listed',
+            qualifiedCompetitors: [
+              { name: 'Other Files', domain: 'other.example' },
+            ],
+            citedUrls: [
+              'https://other.example/compare',
+              'https://vertexaisearch.cloud.google.com/grounding-api-redirect/abc',
+              'https://review.example.org/acme-files',
+            ],
+          }),
+        ]),
+      ],
+      { ...linkConfig, learned: { 'other.example': 'competitor' } },
+    );
+
+    expect(targets.map((target) => target.domain)).toEqual([
+      'review.example.org',
     ]);
   });
 });
