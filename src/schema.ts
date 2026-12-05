@@ -277,7 +277,7 @@ export const runRequestSchema = z.object({
   // Surfaces in scope; omitted = every surface.
   surfaces: z.array(aeoSurfaceSchema).min(1).optional(),
   // `resume` reuses stored captures and analyses; `fresh` clears both first
-  // (a new baseline or a quarterly re-measurement).
+  // (a new baseline or a later re-measurement).
   mode: z.enum(['resume', 'fresh']).default('resume'),
   // Stored captures to drop before probing, so only they re-execute.
   redo: z.array(checkpointMatchSchema).optional(),

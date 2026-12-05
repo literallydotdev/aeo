@@ -44,7 +44,7 @@ Use scope:surfaces and the per-section captured-surface facts, not the publisher
 establish which products were included. Keep audience claims within the supplied
 evidence and question scope facts. scope:report establishes the AEO audit label and
 publisher identity; it does not establish results or coverage. scope:mentions-citations explains what the audit
-measured; it does not establish a positive result for the company. Named rivals or comparisons require supporting facts;
+measured; it does not establish a positive result for the company. Named competitors or comparisons require supporting facts;
 do not insert generic competitor lists or imply population-wide results. The hero
 orients the reader; the introduction explains the main insight. Do not duplicate
 the introduction or list every metric in the hero. The host supplies the prepared-by
@@ -87,7 +87,7 @@ basisFactIds. Unresolved and legacy flagged claims cannot support factual prose.
 Do not cast doubt on a documented fact or turn missing evidence into a correction.
 The adapter inserts methodology, publisher identity, section titles, anchors, and any human logo.
 
-Use plain, short sentences. Say AEO and Literally.dev. Promise no rankings, traffic,
+Use plain, short sentences. Say AEO and Literally.dev. Say competitor, never rival. Promise no rankings, traffic,
 or revenue. No links, URLs, HTML, en dash, em dash, or phrases in banlist.json.
 The same machine-readable banlist is used by the checker and the humanize skill.
 

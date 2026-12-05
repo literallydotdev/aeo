@@ -33,7 +33,7 @@ sells two products it is focusing on and each has its own buyers. Never more tha
 two. Two ways of looking at one market (self-hosted versus hosted, open source
 versus paid) are one section; the roster then holds both kinds of competitor,
 because the answers to those prompts name both. Integrations are never
-competitors. Prompts form a quarterly baseline and must not ask about the
+competitors. Prompts form the baseline every later audit repeats and must not ask about the
 submitted brand. productBrief is a fallible, non-exhaustive planning summary,
 never the authority for factual verdicts. moneyPages must be docs,
 pricing, or comparison pages on the submitted website or its subdomains.
