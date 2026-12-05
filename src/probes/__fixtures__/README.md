@@ -18,6 +18,7 @@ other files carry the earlier 400-character string cap (marked
 | File | CLI | Case | Expected |
 |------|-----|------|----------|
 | `claude-code-searched.ndjson` | Claude Code 2.1.259 | `ToolSearch` loader, then `WebSearch` + `WebFetch` (whole payloads) | `true`; log: 1 search with result set, 1 fetch |
+| `claude-code-subagent-fetch.ndjson` | Claude Code 2.1.337, `--model claude-opus-5-5 --effort medium` | `ToolSearch` loader, `WebSearch` (whole payload), then an `Agent` call whose `web-fetch` subagent makes two `WebFetch` calls (events carry `parent_tool_use_id`; other payloads capped at 400 characters, thinking blocks dropped) | `true`; log: 1 search with result set, 2 fetches |
 | `claude-code-no-tools.ndjson` | Claude Code 2.1.251 | plain answer, no tool calls | `false`; empty log |
 | `claude-code-toolsearch-only.ndjson` | Claude Code 2.1.251 | only `ToolSearch` loader calls, web tools never found | `false`; empty log |
 | `claude-code-permission-denied.ndjson` | Claude Code 2.1.251 | `WebSearch` attempted, listed in `permission_denials` | rejected-tool failure |

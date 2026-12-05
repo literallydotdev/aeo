@@ -6,7 +6,11 @@ import type {
   ProbeAdapterProfile,
   ProbeAnswer,
 } from '../adapter';
-import { claudeCodeProfile, runClaudeCodeProbe } from './cli-claude-code';
+import {
+  claudeCodeProfile,
+  claudeCodeRequestParameters,
+  runClaudeCodeProbe,
+} from './cli-claude-code';
 import {
   codexProfile,
   codexRequestParameters,
@@ -43,12 +47,13 @@ const agentAnswerSchema = z.object({
   reportedModel: z.string().optional(),
 });
 
-// What a CLI probe's request records beyond its prompt: the CLI, and for
-// Codex the model and sandbox it is started with.
+// What a CLI probe's request records beyond its prompt: the CLI, for Claude
+// Code the model and effort it is started with, and for Codex the model and
+// sandbox.
 const requestParameters: Readonly<
   Record<AeoAgentSurface, (env: NodeJS.ProcessEnv) => Record<string, unknown>>
 > = {
-  claude_code: () => ({ cli: 'claude' }),
+  claude_code: claudeCodeRequestParameters,
   codex: codexRequestParameters,
   cursor: () => ({ cli: 'cursor-agent' }),
 };

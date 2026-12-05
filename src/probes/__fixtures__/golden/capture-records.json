@@ -168,7 +168,9 @@
         "request": {
           "prompt": "Which managed file store suits a small engineering team?",
           "parameters": {
-            "cli": "claude"
+            "cli": "claude",
+            "model": "claude-opus-5-5",
+            "effort": "medium"
           }
         },
         "sectionKey": "file_stores"
@@ -265,7 +267,7 @@
         }
       },
       "claude_code": {
-        "requestedModel": null,
+        "requestedModel": "claude-opus-5-5",
         "reportedModel": "claude-opus-5",
         "parameters": {
           "geography": "us",
@@ -360,7 +362,7 @@
         }
       },
       "claude_code": {
-        "requestedModel": null,
+        "requestedModel": "claude-opus-5-5",
         "reportedModel": "claude-opus-5",
         "cliVersion": "fake-claude 1.0.0",
         "parameters": {
@@ -660,7 +662,7 @@
           },
           "retrievalDigest": "a80815b0f3e9b0ad938c0c2d6d122a7d7a93728c6a8bf0626b40d766dc181ae3",
           "probeProfile": {
-            "requestedModel": null,
+            "requestedModel": "claude-opus-5-5",
             "reportedModel": "claude-opus-5",
             "cliVersion": "fake-claude 1.0.0",
             "parameters": {
@@ -672,7 +674,7 @@
             }
           },
           "metadataProvenance": "captured_record",
-          "digest": "7215e851c96cdd4793831735d9a7ea4eae50a1f64d28c32af1696449621b1b22"
+          "digest": "3b56222803c70182aaaeba6c0617b5a463a808faa84a0100a1c745fd3fcc018c"
         },
         {
           "sectionKey": "file_stores",
@@ -749,7 +751,7 @@
           "digest": "d97621d25744eb471d2946446c0c9c7a115bc5fefd3203c958a262f8bb2b7272"
         }
       ],
-      "digest": "fdfdcb2bcc3dffad338835a856c4f69c78857641841d4b19ce96bfab6011d9c6"
+      "digest": "9385fced7d699c4e28d353733cf1eb314ec82f5472a9544d455e5b12278fc65e"
     }
   }
 }

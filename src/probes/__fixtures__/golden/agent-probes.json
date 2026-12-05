@@ -49,7 +49,7 @@
                 }
               ]
             },
-            "requestedModel": null,
+            "requestedModel": "claude-opus-5-5",
             "reportedModel": "claude-opus-5"
           },
           "attempts": 1
@@ -98,7 +98,7 @@
             }
           ]
         },
-        "requestedModel": null,
+        "requestedModel": "claude-opus-5-5",
         "reportedModel": "claude-opus-5"
       }
     ],
@@ -116,7 +116,9 @@
           "request": {
             "prompt": "Which managed file store should a small team adopt?",
             "parameters": {
-              "cli": "claude"
+              "cli": "claude",
+              "model": "claude-opus-5-5",
+              "effort": "medium"
             }
           }
         }
@@ -157,7 +159,7 @@
               }
             ]
           },
-          "requestedModel": null,
+          "requestedModel": "claude-opus-5-5",
           "reportedModel": "claude-opus-5"
         }
       }
@@ -172,7 +174,7 @@
           "attempt": 1,
           "inputs": {
             "prompt": "ed1a52a214fd56e2f76ca9b09a0648e4d0209ef5f10869bec5c3917a626b6c8c",
-            "request": "d76b8fec7e0c82fd35b2a18e25095da2562a9a270155f3cc11eee832464967fe"
+            "request": "d895986bcf01d16cfc2628a832ef7b0790039c77973b03214e949f6dc4735c92"
           },
           "details": {
             "sectionKey": null,
@@ -186,7 +188,7 @@
         },
         "objects": [
           "ed1a52a214fd56e2f76ca9b09a0648e4d0209ef5f10869bec5c3917a626b6c8c",
-          "d76b8fec7e0c82fd35b2a18e25095da2562a9a270155f3cc11eee832464967fe"
+          "d895986bcf01d16cfc2628a832ef7b0790039c77973b03214e949f6dc4735c92"
         ]
       },
       {
@@ -199,7 +201,7 @@
             "retrieval": "059b85047cd719f293184ccdcc0593a238bc03b891ae727d839d4882c629b01c"
           },
           "details": {
-            "requestedModel": null,
+            "requestedModel": "claude-opus-5-5",
             "reportedModel": "claude-opus-5",
             "noOverview": false,
             "costUsd": null
@@ -235,7 +237,7 @@
               "exposure": "full",
               "calls": []
             },
-            "requestedModel": null,
+            "requestedModel": "claude-opus-5-5",
             "reportedModel": "claude-opus-5"
           },
           "attempts": 1
@@ -257,7 +259,7 @@
           "exposure": "full",
           "calls": []
         },
-        "requestedModel": null,
+        "requestedModel": "claude-opus-5-5",
         "reportedModel": "claude-opus-5"
       }
     ],
@@ -275,7 +277,9 @@
           "request": {
             "prompt": "Which managed file store should a small team adopt?",
             "parameters": {
-              "cli": "claude"
+              "cli": "claude",
+              "model": "claude-opus-5-5",
+              "effort": "medium"
             }
           }
         }
@@ -289,7 +293,7 @@
             "exposure": "full",
             "calls": []
           },
-          "requestedModel": null,
+          "requestedModel": "claude-opus-5-5",
           "reportedModel": "claude-opus-5"
         }
       }
@@ -304,7 +308,7 @@
           "attempt": 1,
           "inputs": {
             "prompt": "ed1a52a214fd56e2f76ca9b09a0648e4d0209ef5f10869bec5c3917a626b6c8c",
-            "request": "d76b8fec7e0c82fd35b2a18e25095da2562a9a270155f3cc11eee832464967fe"
+            "request": "d895986bcf01d16cfc2628a832ef7b0790039c77973b03214e949f6dc4735c92"
           },
           "details": {
             "sectionKey": null,
@@ -318,7 +322,7 @@
         },
         "objects": [
           "ed1a52a214fd56e2f76ca9b09a0648e4d0209ef5f10869bec5c3917a626b6c8c",
-          "d76b8fec7e0c82fd35b2a18e25095da2562a9a270155f3cc11eee832464967fe"
+          "d895986bcf01d16cfc2628a832ef7b0790039c77973b03214e949f6dc4735c92"
         ]
       },
       {
@@ -331,7 +335,7 @@
             "retrieval": "751e51f7537d29d7382756e909c8be676e957a3d066e98ee64e44118a2966e7b"
           },
           "details": {
-            "requestedModel": null,
+            "requestedModel": "claude-opus-5-5",
             "reportedModel": "claude-opus-5",
             "noOverview": false,
             "costUsd": null
@@ -367,7 +371,7 @@
               "exposure": "full",
               "calls": []
             },
-            "requestedModel": null
+            "requestedModel": "claude-opus-5-5"
           },
           "attempts": 1
         }
@@ -388,7 +392,7 @@
           "exposure": "full",
           "calls": []
         },
-        "requestedModel": null
+        "requestedModel": "claude-opus-5-5"
       }
     ],
     "port": [
@@ -405,7 +409,9 @@
           "request": {
             "prompt": "Which managed file store should a small team adopt?",
             "parameters": {
-              "cli": "claude"
+              "cli": "claude",
+              "model": "claude-opus-5-5",
+              "effort": "medium"
             }
           }
         }
@@ -419,7 +425,7 @@
             "exposure": "full",
             "calls": []
           },
-          "requestedModel": null
+          "requestedModel": "claude-opus-5-5"
         }
       }
     ],
@@ -433,7 +439,7 @@
           "attempt": 1,
           "inputs": {
             "prompt": "ed1a52a214fd56e2f76ca9b09a0648e4d0209ef5f10869bec5c3917a626b6c8c",
-            "request": "d76b8fec7e0c82fd35b2a18e25095da2562a9a270155f3cc11eee832464967fe"
+            "request": "d895986bcf01d16cfc2628a832ef7b0790039c77973b03214e949f6dc4735c92"
           },
           "details": {
             "sectionKey": null,
@@ -447,7 +453,7 @@
         },
         "objects": [
           "ed1a52a214fd56e2f76ca9b09a0648e4d0209ef5f10869bec5c3917a626b6c8c",
-          "d76b8fec7e0c82fd35b2a18e25095da2562a9a270155f3cc11eee832464967fe"
+          "d895986bcf01d16cfc2628a832ef7b0790039c77973b03214e949f6dc4735c92"
         ]
       },
       {
@@ -460,7 +466,7 @@
             "retrieval": "751e51f7537d29d7382756e909c8be676e957a3d066e98ee64e44118a2966e7b"
           },
           "details": {
-            "requestedModel": null,
+            "requestedModel": "claude-opus-5-5",
             "reportedModel": null,
             "noOverview": false,
             "costUsd": null
@@ -989,7 +995,9 @@
           "request": {
             "prompt": "Which managed file store should a small team adopt?",
             "parameters": {
-              "cli": "claude"
+              "cli": "claude",
+              "model": "claude-opus-5-5",
+              "effort": "medium"
             }
           }
         }
@@ -1016,7 +1024,9 @@
           "request": {
             "prompt": "Which managed file store should a small team adopt?",
             "parameters": {
-              "cli": "claude"
+              "cli": "claude",
+              "model": "claude-opus-5-5",
+              "effort": "medium"
             }
           }
         }
@@ -1040,7 +1050,7 @@
           "attempt": 1,
           "inputs": {
             "prompt": "ed1a52a214fd56e2f76ca9b09a0648e4d0209ef5f10869bec5c3917a626b6c8c",
-            "request": "d76b8fec7e0c82fd35b2a18e25095da2562a9a270155f3cc11eee832464967fe"
+            "request": "d895986bcf01d16cfc2628a832ef7b0790039c77973b03214e949f6dc4735c92"
           },
           "details": {
             "sectionKey": null,
@@ -1054,7 +1064,7 @@
         },
         "objects": [
           "ed1a52a214fd56e2f76ca9b09a0648e4d0209ef5f10869bec5c3917a626b6c8c",
-          "d76b8fec7e0c82fd35b2a18e25095da2562a9a270155f3cc11eee832464967fe"
+          "d895986bcf01d16cfc2628a832ef7b0790039c77973b03214e949f6dc4735c92"
         ]
       },
       {
@@ -1079,7 +1089,7 @@
           "attempt": 2,
           "inputs": {
             "prompt": "ed1a52a214fd56e2f76ca9b09a0648e4d0209ef5f10869bec5c3917a626b6c8c",
-            "request": "d76b8fec7e0c82fd35b2a18e25095da2562a9a270155f3cc11eee832464967fe"
+            "request": "d895986bcf01d16cfc2628a832ef7b0790039c77973b03214e949f6dc4735c92"
           },
           "details": {
             "sectionKey": null,
@@ -1093,7 +1103,7 @@
         },
         "objects": [
           "ed1a52a214fd56e2f76ca9b09a0648e4d0209ef5f10869bec5c3917a626b6c8c",
-          "d76b8fec7e0c82fd35b2a18e25095da2562a9a270155f3cc11eee832464967fe"
+          "d895986bcf01d16cfc2628a832ef7b0790039c77973b03214e949f6dc4735c92"
         ]
       },
       {
@@ -1143,7 +1153,9 @@
           "request": {
             "prompt": "Which managed file store should a small team adopt?",
             "parameters": {
-              "cli": "claude"
+              "cli": "claude",
+              "model": "claude-opus-5-5",
+              "effort": "medium"
             }
           }
         }
@@ -1157,7 +1169,7 @@
             "exposure": "full",
             "calls": []
           },
-          "requestedModel": null
+          "requestedModel": "claude-opus-5-5"
         }
       }
     ],
@@ -1171,7 +1183,7 @@
           "attempt": 1,
           "inputs": {
             "prompt": "ed1a52a214fd56e2f76ca9b09a0648e4d0209ef5f10869bec5c3917a626b6c8c",
-            "request": "d76b8fec7e0c82fd35b2a18e25095da2562a9a270155f3cc11eee832464967fe"
+            "request": "d895986bcf01d16cfc2628a832ef7b0790039c77973b03214e949f6dc4735c92"
           },
           "details": {
             "sectionKey": null,
@@ -1185,7 +1197,7 @@
         },
         "objects": [
           "ed1a52a214fd56e2f76ca9b09a0648e4d0209ef5f10869bec5c3917a626b6c8c",
-          "d76b8fec7e0c82fd35b2a18e25095da2562a9a270155f3cc11eee832464967fe"
+          "d895986bcf01d16cfc2628a832ef7b0790039c77973b03214e949f6dc4735c92"
         ]
       },
       {
@@ -1198,7 +1210,7 @@
             "retrieval": "751e51f7537d29d7382756e909c8be676e957a3d066e98ee64e44118a2966e7b"
           },
           "details": {
-            "requestedModel": null,
+            "requestedModel": "claude-opus-5-5",
             "reportedModel": null,
             "noOverview": false,
             "costUsd": null
@@ -1218,6 +1230,10 @@
       "--output-format",
       "stream-json",
       "--verbose",
+      "--model",
+      "claude-opus-5-5",
+      "--effort",
+      "medium",
       "--settings",
       "<scratch>/probe-settings.json",
       "--strict-mcp-config",
@@ -1287,7 +1303,9 @@
           "request": {
             "prompt": "Reply with the single word OK and nothing else. Do not search the web.",
             "parameters": {
-              "cli": "claude"
+              "cli": "claude",
+              "model": "claude-opus-5-5",
+              "effort": "medium"
             }
           }
         }
@@ -1301,7 +1319,7 @@
             "exposure": "full",
             "calls": []
           },
-          "requestedModel": null
+          "requestedModel": "claude-opus-5-5"
         }
       },
       {
@@ -1377,7 +1395,7 @@
           "attempt": 1,
           "inputs": {
             "prompt": "c20e283a7fb66a7d40ed2b4406406edf4e01b989f374b232f4bb389df53c26fe",
-            "request": "feeea1bdd36221fb143da6b289f745231a87b219e06b6a75084f633fef2ae80c"
+            "request": "1a411e486e0ec235ba449b2d14d420aa2b053141d12d54e3cdb79005c19f9367"
           },
           "details": {
             "sectionKey": null,
@@ -1391,7 +1409,7 @@
         },
         "objects": [
           "c20e283a7fb66a7d40ed2b4406406edf4e01b989f374b232f4bb389df53c26fe",
-          "feeea1bdd36221fb143da6b289f745231a87b219e06b6a75084f633fef2ae80c"
+          "1a411e486e0ec235ba449b2d14d420aa2b053141d12d54e3cdb79005c19f9367"
         ]
       },
       {
@@ -1404,7 +1422,7 @@
             "retrieval": "751e51f7537d29d7382756e909c8be676e957a3d066e98ee64e44118a2966e7b"
           },
           "details": {
-            "requestedModel": null,
+            "requestedModel": "claude-opus-5-5",
             "reportedModel": null,
             "noOverview": false,
             "costUsd": null
@@ -1535,7 +1553,9 @@
           "request": {
             "prompt": "Reply with the single word OK and nothing else. Do not search the web.",
             "parameters": {
-              "cli": "claude"
+              "cli": "claude",
+              "model": "claude-opus-5-5",
+              "effort": "medium"
             }
           }
         }
@@ -1559,7 +1579,7 @@
           "attempt": 1,
           "inputs": {
             "prompt": "c20e283a7fb66a7d40ed2b4406406edf4e01b989f374b232f4bb389df53c26fe",
-            "request": "feeea1bdd36221fb143da6b289f745231a87b219e06b6a75084f633fef2ae80c"
+            "request": "1a411e486e0ec235ba449b2d14d420aa2b053141d12d54e3cdb79005c19f9367"
           },
           "details": {
             "sectionKey": null,
@@ -1573,7 +1593,7 @@
         },
         "objects": [
           "c20e283a7fb66a7d40ed2b4406406edf4e01b989f374b232f4bb389df53c26fe",
-          "feeea1bdd36221fb143da6b289f745231a87b219e06b6a75084f633fef2ae80c"
+          "1a411e486e0ec235ba449b2d14d420aa2b053141d12d54e3cdb79005c19f9367"
         ]
       },
       {

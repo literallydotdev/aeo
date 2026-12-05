@@ -48,6 +48,25 @@ const claudeEnvKeys = [
   'CLAUDE_CONFIG_DIR',
 ];
 
+// The model and effort every Claude Code probe asks for, chosen on
+// 5 December 2026: Opus 5.5 at medium effort, what Claude Code users run.
+// Left to the CLI, the model is the login's own default, which differs by
+// plan (one subscription answered with Sonnet 5, another with Opus 5), so
+// the measured surface would move with whoever ran the audit. The full
+// model ID, not the `opus` alias: the alias moves with each CLI release.
+const claudeCodeProbeModel = 'claude-opus-5-5';
+const claudeCodeProbeEffort = 'medium';
+
+/** The parameters a Claude Code probe runs with, as its request records
+ * them. */
+export const claudeCodeRequestParameters = () => {
+  return {
+    cli: 'claude',
+    model: claudeCodeProbeModel,
+    effort: claudeCodeProbeEffort,
+  };
+};
+
 // ---------------------------------------------------------------------------
 // Claude Code
 // ---------------------------------------------------------------------------
@@ -68,7 +87,8 @@ const claudeEnvKeys = [
 // system prompt and biases answers toward that vendor (one baseline captured
 // "I notice you have <vendor> tooling set up in this environment").
 // Verified 2026-09-03 on 2.1.251: the stream's init event reports
-// `mcp_servers: []` and `plugins: []`. NOT `--bare` — it forces API-key-only
+// `mcp_servers: []` and `plugins: []`; on 2.1.337 (2026-12-05) `plugins`
+// lists only the CLI's own `@builtin` ones. NOT `--bare` — it forces API-key-only
 // auth and would break the accepted subscription-billing default. Claude
 // Code's own built-in skills remain, which is the honest surface: every real
 // user has those.
@@ -102,6 +122,10 @@ export const runClaudeCodeProbe: AgentProbeFn = async (
         '--output-format',
         'stream-json',
         '--verbose',
+        '--model',
+        claudeCodeProbeModel,
+        '--effort',
+        claudeCodeProbeEffort,
         '--settings',
         settingsPath,
         '--strict-mcp-config',
@@ -121,7 +145,12 @@ export const runClaudeCodeProbe: AgentProbeFn = async (
     });
 
     try {
-      return parseClaudeCodeStream(output.stdout);
+      const answer = {
+        ...parseClaudeCodeStream(output.stdout),
+        requestedModel: claudeCodeProbeModel,
+      };
+
+      return answer;
     } catch (error) {
       throw attachCliOutput(error, output);
     }

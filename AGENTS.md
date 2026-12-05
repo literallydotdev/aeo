@@ -60,7 +60,9 @@ memory guard where one is installed; anything narrower (`npx vitest run <file>`,
 - `src/probes/bindings.ts` which adapter and model measures each surface.
   The defaults are part of the method: each API chat surface asks the
   gateway model closest to what the product serves its free tier, with the
-  date and source beside it. `legacy-bindings.ts` is frozen forever.
+  date and source beside it. `legacy-bindings.ts` is frozen forever. The
+  coding agents have no model in their binding: Claude Code's model and
+  effort are pinned in `src/probes/adapters/cli-claude-code.ts`.
 - `src/author/`, `src/engine/editorial/` and `src/engine/guide/` are
   run-time resources, copied into `resources/` by the build. Code finds them through
   `engineResources()`, never through a path relative to the working
@@ -131,9 +133,10 @@ One body of guidance for Claude Code, Cursor and Codex. Map and sync rules:
 ## Releasing
 
 Bump `version` in `package.json` and `toolVersion`, re-check the list
-prices in `src/models/supported-models.ts` and the default probe models in
-`src/probes/bindings.ts` (a changed one is a method change, with its date
-and source), merge, then tag
+prices in `src/models/supported-models.ts`, the default probe models in
+`src/probes/bindings.ts` and Claude Code's in
+`src/probes/adapters/cli-claude-code.ts` (a changed one is a method change,
+with its date and source), merge, then tag
 `vX.Y.Z` and push the tag. `release.yml` checks, packs and publishes through
 npm trusted publishing, with provenance. Nothing waits for approval: pushing
 the tag is the publish, and an npm version can never be reused, so tag only

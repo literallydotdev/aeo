@@ -121,6 +121,41 @@ describe('agent-cli-parsers - parseClaudeCodeStream()', () => {
     });
   });
 
+  it('should log the fetches a web-fetch subagent made (Claude Code 2.1.337)', () => {
+    const parsed = parseClaudeCodeStream(
+      fixture('claude-code-subagent-fetch.ndjson'),
+    );
+
+    expect(parsed.usedWebSearch).toBe(true);
+    expect(parsed.reportedModel).toBe('claude-opus-5-5');
+    expect(parsed.text).toMatch(/v26\.14\.0/);
+    expect(parsed.retrieval.calls).toHaveLength(3);
+    expect(parsed.retrieval.calls[0]).toMatchObject({
+      kind: 'search',
+      query: 'Node.js latest release December 2026',
+      url: null,
+      resultsComplete: true,
+    });
+
+    expect(parsed.retrieval.calls[0]?.resultUrls).toHaveLength(10);
+    expect(parsed.retrieval.calls.slice(1)).toEqual([
+      {
+        kind: 'fetch',
+        query: null,
+        url: 'https://nodejs.org/dist/index.json',
+        resultUrls: ['https://nodejs.org/dist/index.json'],
+        resultsComplete: true,
+      },
+      {
+        kind: 'fetch',
+        query: null,
+        url: 'https://nodejs.org/en/blog/release',
+        resultUrls: ['https://nodejs.org/en/blog/release'],
+        resultsComplete: true,
+      },
+    ]);
+  });
+
   it('should flag a plain answer with no tool calls as false with an empty log', () => {
     const parsed = parseClaudeCodeStream(
       fixture('claude-code-no-tools.ndjson'),

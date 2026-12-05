@@ -9,6 +9,7 @@ import {
   runCanaryProbes,
   type AgentRuntime,
 } from './agent-clis';
+import { createCliAdapter } from './adapters/cli-agents';
 import { ChildProcessError, childEnv, runChild } from './child-process';
 import { unlimited } from './limits';
 
@@ -356,6 +357,35 @@ describe('agent-clis - runAgentProbesForPrompts() with a fake CLI', () => {
 
     expect(unpinned.args).not.toContain('--model');
     expect(unpinned.requestedModel).toBeNull();
+  });
+
+  it('should ask Claude Code for Opus 5.5 at medium effort and record both', async () => {
+    const rt = await runtime('echo-args');
+
+    const { outcomes } = await runAgentProbesForPrompts({
+      prompts: [testPrompt],
+      surfaces: ['claude_code'],
+      versions,
+      runsPerPrompt: 1,
+      runtime: rt,
+      limiter: unlimited(),
+    });
+    const outcome = outcomes[0];
+
+    if (outcome?.status !== 'captured') {
+      throw new Error(`Claude Code probe ${outcome?.status ?? 'missing'}.`);
+    }
+
+    const args = JSON.parse(outcome.probe.text) as string[];
+
+    expect(args[args.indexOf('--model') + 1]).toBe('claude-opus-5-5');
+    expect(args[args.indexOf('--effort') + 1]).toBe('medium');
+    expect(outcome.probe.requestedModel).toBe('claude-opus-5-5');
+    expect(
+      createCliAdapter('claude_code', { runtime: rt }).request(
+        testPrompt.promptText,
+      ).parameters,
+    ).toEqual({ cli: 'claude', model: 'claude-opus-5-5', effort: 'medium' });
   });
 
   it('should remove the Claude Code transcript directory of the scratch cwd', async () => {
