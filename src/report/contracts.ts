@@ -57,6 +57,8 @@ export type ReportCopy = z.infer<typeof reportCopySchema>;
 export const reportRunOriginSchema = z
   .object({
     capturedBy: z.enum(['literally', 'customer']),
+    // The person a customer import credits; absent when it names nobody.
+    capturedByName: z.string().min(1).max(80).optional(),
     toolVersion: z.string().min(1).max(64).nullable(),
     captureStart: z.iso.datetime().nullable(),
     captureEnd: z.iso.datetime().nullable(),
